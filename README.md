@@ -1,64 +1,63 @@
 # t2-performance-stack
 
-**High-performance T2 Kubuntu stack for the 2019 15-inch Intel MacBook Pro (T2 chip, Vega 20 + UHD 630, 32 GB RAM).**
+High-performance **T2 Kubuntu** stack for the **2019 15-inch Intel MacBook Pro** (MacBookPro15,3, T2, Vega 20 + UHD 630, 32 GB).
 
-Native radio/mesh tooling, Bottles (Wine/Proton) for Windows, Waydroid for Android, zram, hybrid graphics tuning, and T2-specific firmware notes. Darling is experimental only.
+Native first. Bottles second. Waydroid third. **Darling last, optional, not in `install.sh`.**
 
-No FlowOS. No paid layers. Pure open stack that pegs what this hardware can do.
+No FlowOS. No arm64 research. No paid layers.
 
-## Quick start (after T2 Kubuntu is installed)
+## Order (do not skip)
+
+1. t2linux **Kubuntu 24.04** ISO (not GNOME Ubuntu). Reduced Security in T2 Startup Security Utility.
+2. First boot, extract Wi-Fi firmware from the macOS volume (`firmware-from-macos.sh`).
+3. `bootstrap-kubuntu.sh` on the Mac Downloads copy: ArtCraft office, Docker CE, DDEV, browsers.
+4. **This repo** `install.sh`: zram, GRUB T2 params, Bottles, Waydroid, radio/mesh, switcheroo.
+5. Prove native + Bottles + Waydroid on Vega 20.
+6. Darling only if a specific macOS binary from AppDB actually runs. Not Xcode, not Adobe, not Logic.
+
+## One-liner (after this branch is on `main`)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/lquessenberry/t2-performance-stack/main/install.sh | bash
 ```
 
-Or:
+Until merge, use `intel-performance`:
 
 ```bash
-git clone https://github.com/lquessenberry/t2-performance-stack.git
-cd t2-performance-stack
-chmod +x install.sh
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/lquessenberry/t2-performance-stack/intel-performance/install.sh | bash
 ```
 
-## What this delivers
+## Kernel
 
-### Radio / mesh / SDR (native)
-- SDR++, Gqrx, GNU Radio
-- rtl-sdr, SoapySDR, HackRF, Airspy tools
-- Meshtasticd (PPA)
-- Chirp
-- dialout group + udev so USB radios just work
+Use the kernel that ships on the t2linux Kubuntu ISO (`linux-t2` / 7.3.x). Do not `apt upgrade` onto a stock Ubuntu kernel.
 
-### Compatibility
-- **Bottles** (Flatpak) — best practical Windows path via Wine/Proton
-- **Waydroid** — Android apps (GAPPS)
-- **Darling** — experimental only; limited GUI success
+GRUB (applied by `install.sh`):
 
-### T2 + Vega 20 performance levers
-- zram with zstd (excellent on 32 GB)
-- Wayland preferred
-- Hybrid graphics notes (amdgpu + i915)
-- VA-API where available
-- T2 firmware/module reminders
+`intel_iommu=on iommu=pt pcie_ports=compat`
 
-## T2 base requirement
+Thunderbolt: try `pcie_ports=native` if docks fail. Suspend: `pm_async=off` if s2idle is dirty.
 
-Use T2Linux project guidance for the initial Kubuntu install (apple-t2 modules, Wi-Fi, audio, Touch Bar, keyboard/trackpad). This stack assumes that base is working.
+t2bce stays out of tree. Keyboard, trackpad, Touch Bar path, audio, camera depend on it. Touch Bar display bits are in 6.15+; internal USB still t2bce.
 
-Hybrid graphics:
-- Discrete: Radeon Pro Vega 20 (amdgpu)
-- Integrated: Intel UHD 630 (i915)
+## What install.sh delivers
 
-## Darling reality
+- zram zstd ~25% of RAM (protects the soldered SSD)
+- switcheroo-control + VA-API + Vulkan
+- Bottles (Windows / Proton)
+- Waydroid package (GAPPS init is manual, Wayland only)
+- rtl-sdr, Gqrx, GNU Radio, HackRF, Airspy, Chirp, Meshtasticd + desktop
+- dialout/plugdev/video/render groups
 
-Some simple apps work. Full GUI (Safari, creative suites) remains unreliable. Plan on Bottles + native tools + Waydroid.
+## Darling
 
-## Related projects (Dec 2026)
+Experimental. Mach IPC tax. Usable for a short list (Steam CEF, VLC, some games). Not the office/creative path. ArtCraft + OnlyOffice + Bottles cover that.
 
-- XNU Linux: arm64 only. No help here.
-- Krunkit: Apple Silicon only.
-- No modern Safari port for Linux.
+## Hardware
+
+- Discrete: Radeon Pro Vega 20 (`amdgpu`) — `DRI_PRIME=1` or `switcherooctl launch`
+- Integrated: Intel UHD 630 (`i915`)
+- Wi-Fi: BCM4364 firmware from macOS
+- Touch Bar: tiny-dfr (ISO) + t2bce
 
 ## License
 
